@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Tools{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+  
+  <h2 class="text-2xl font-bold mb-6 text-gray-100">Add Tool to Course</h2>
+
+  <!-- Form -->
+  <form method="POST" class="bg-gray-800 p-6 rounded-lg shadow space-y-4">
+    <div>
+      <label class="block text-gray-300 font-medium mb-1">Select Course</label>
+      <select name="course_id" class="w-full p-2 rounded bg-gray-700 text-gray-100">
+        <option value="">-- Select Course --</option>
+        {% for course in courses %}
+        <option value="{{ course.id }}">{{ course.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-gray-300 font-medium mb-1">Tool Title</label>
+      <input type="text" name="title" class="w-full p-2 rounded bg-gray-700 text-gray-100" placeholder="Enter Tool Title" required>
+    </div>
+
+    <div>
+      <label class="block text-gray-300 font-medium mb-1">Tool Link</label>
+      <input type="text" name="link" class="w-full p-2 rounded bg-gray-700 text-gray-100" placeholder="Enter Tool Link (URL)">
+    </div>
+
+    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded shadow">Add Tool</button>
+  </form>
+
+  <!-- Existing Tools Table -->
+  <div class="mt-10">
+    <h3 class="text-xl font-semibold mb-4 text-gray-100">Existing Tools</h3>
+    <div class="overflow-x-auto">
+      <table class="min-w-full bg-gray-800 rounded-lg">
+        <thead>
+          <tr class="text-left text-gray-300">
+            <th class="px-4 py-2">Course</th>
+            <th class="px-4 py-2">Tool Title</th>
+            <th class="px-4 py-2">Link</th>
+            <th class="px-4 py-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tool in tools %}
+          <tr class="border-b border-gray-700 text-gray-100 hover:bg-gray-700">
+            <td class="px-4 py-2">{{ tool.course.title if tool.course else "N/A" }}</td>
+            <td class="px-4 py-2">{{ tool.title }}</td>
+            <td class="px-4 py-2">
+              {% if tool.link %}
+              <a href="{{ tool.link }}" target="_blank" class="text-indigo-400 hover:underline">{{ tool.link }}</a>
+              {% else %}
+              N/A
+              {% endif %}
+            </td>
+            <td class="px-4 py-2">
+              <a href="{{ url_for('admin.delete_tool', tool_id=tool.id) }}" class="text-red-500 hover:underline">Delete</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="px-4 py-2 text-gray-400 text-center">No tools added yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

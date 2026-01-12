@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Upload Course{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Upload Course</h1>
+
+<form method="POST" enctype="multipart/form-data" class="bg-gray-900 p-6 rounded-xl shadow-lg space-y-4">
+
+  <!-- Course Title -->
+  <div>
+    <label class="block text-gray-300 font-medium mb-1">Course Title</label>
+    <input type="text" name="title" class="w-full p-3 rounded-lg bg-gray-800 text-gray-100 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter course title" required>
+  </div>
+
+  <!-- Course Description -->
+  <div>
+    <label class="block text-gray-300 font-medium mb-1">Course Description</label>
+    <textarea name="description" rows="4" class="w-full p-3 rounded-lg bg-gray-800 text-gray-100 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter description" required></textarea>
+  </div>
+
+  <!-- Course Thumbnail -->
+  <div>
+    <label class="block text-gray-300 font-medium mb-1">Thumbnail Image</label>
+    <input type="file" name="thumbnail" class="w-full text-gray-100" accept="image/*">
+  </div>
+
+  <!-- Paid/Free -->
+  <div class="flex items-center space-x-4">
+    <div>
+      <label class="inline-flex items-center">
+        <input type="checkbox" id="is_paid" name="is_paid" class="form-checkbox text-indigo-500">
+        <span class="ml-2 text-gray-300">Paid Course</span>
+      </label>
+    </div>
+    <div id="price_field" style="display: none;">
+      <input type="number" name="price" class="w-24 p-2 rounded-lg bg-gray-800 text-gray-100 border border-gray-700" placeholder="Price" step="0.01">
+    </div>
+  </div>
+
+  <!-- License Assignment for Paid Courses -->
+  {% if current_user.is_admin %}
+  <div id="license_field" style="display:none;">
+    <label class="block text-gray-300 mb-1">Assign License to Users</label>
+    <select name="user_ids" multiple class="w-full p-2 rounded bg-gray-800 text-gray-100 border border-gray-700">
+      {% for user in users %}
+      <option value="{{ user.id }}">{{ user.username }} ({{ user.email }})</option>
+      {% endfor %}
+    </select>
+    <p class="text-gray-400 text-sm mt-1">Hold Ctrl/Cmd to select multiple users</p>
+  </div>
+  {% endif %}
+
+  <!-- Lessons -->
+  <div id="lessons_container" class="space-y-4 mt-4">
+    <h2 class="text-xl font-bold text-white">Lessons</h2>
+
+    <div class="lesson_item flex gap-4 items-center">
+      <input type="text" name="lesson_titles[]" placeholder="Lesson Title" class="p-2 rounded-lg bg-gray-800 text-gray-100 border border-gray-700" required>
+      <input type="file" name="lesson_videos[]" accept="video/*" class="text-gray-100" required>
+      <button type="button" class="bg-red-600 px-2 py-1 rounded text-white remove_lesson">Remove</button>
+    </div>
+  </div>
+
+  <button type="button" id="add_lesson" class="bg-indigo-600 px-4 py-2 rounded text-white hover:bg-indigo-700 transition">Add Another Lesson</button>
+
+  <!-- Submit -->
+  <div>
+    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg shadow-md transition-all duration-200 mt-4">
+      Upload Course
+    </button>
+  </div>
+</form>
+
+<script>
+  // Show price and license fields only if Paid course is checked
+  const checkbox = document.getElementById('is_paid');
+  const priceField = document.getElementById('price_field');
+  const licenseField = document.getElementById('license_field');
+
+  checkbox.addEventListener('change', () => {
+      const checked = checkbox.checked;
+      priceField.style.display = checked ? 'block' : 'none';
+      if (licenseField) licenseField.style.display = checked ? 'block' : 'none';
+  });
+
+  // Add/remove lesson fields
+  const addLessonBtn = document.getElementById('add_lesson');
+  const lessonsContainer = document.getElementById('lessons_container');
+
+  addLessonBtn.addEventListener('click', () => {
+      const lessonDiv = document.createElement('div');
+      lessonDiv.className = 'lesson_item flex gap-4 items-center';
+      lessonDiv.innerHTML = `
+        <input type="text" name="lesson_titles[]" placeholder="Lesson Title" class="p-2 rounded-lg bg-gray-800 text-gray-100 border border-gray-700" required>
+        <input type="file" name="lesson_videos[]" accept="video/*" class="text-gray-100" required>
+        <button type="button" class="bg-red-600 px-2 py-1 rounded text-white remove_lesson">Remove</button>
+      `;
+      lessonsContainer.appendChild(lessonDiv);
+
+      // Add remove functionality
+      lessonDiv.querySelector('.remove_lesson').addEventListener('click', () => {
+          lessonDiv.remove();
+      });
+  });
+
+  // Initial remove button
+  document.querySelectorAll('.remove_lesson').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+          e.target.parentElement.remove();
+      });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="bg-gray-900 text-gray-100 min-h-screen p-8">
+  <h1 class="text-3xl font-bold mb-4">Hello, !STRYX</h1>
+  <p class="text-gray-300">Welcome to your dashboard.</p>
+  <div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+
+  <!-- Page Title -->
+  <h2 class="text-3xl font-bold mb-6 text-gray-100 text-center">Classroom Posts</h2>
+
+  <!-- Add Post Form -->
+  <form method="POST" class="bg-gray-900 p-6 rounded-xl shadow-lg space-y-5">
+    
+    <div>
+      <label class="block text-gray-300 font-medium mb-2">Post Title</label>
+      <input type="text" name="title" placeholder="Enter Post Title"
+             class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-100 focus:outline-none focus:ring-2 focus:ring-yellow-500" required>
+    </div>
+
+    <div>
+      <label class="block text-gray-300 font-medium mb-2">Post Content</label>
+      <textarea name="content" rows="5" placeholder="Enter Post Content"
+                class="w-full p-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-100 focus:outline-none focus:ring-2 focus:ring-yellow-500" required></textarea>
+    </div>
+
+    <button type="submit" 
+            class="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold px-6 py-3 rounded-lg shadow-md transition-all duration-200">
+      Add Post
+    </button>
+  </form>
+
+  <!-- Existing Posts -->
+  <div class="mt-12">
+    <h3 class="text-2xl font-semibold mb-4 text-gray-100">Existing Posts</h3>
+    
+    <div class="space-y-4">
+      {% for post in posts %}
+      <div class="bg-gray-800 p-5 rounded-xl shadow hover:shadow-xl transition-all duration-200 hover:bg-gray-700">
+        <h4 class="text-lg font-bold text-gray-100">{{ post.title }}</h4>
+        <p class="text-gray-300 mt-2">{{ post.content }}</p>
+        <p class="text-gray-400 text-sm mt-2">{{ post.created_at.strftime('%d %b %Y %H:%M') }}</p>
+        <div class="mt-3 flex space-x-3">
+          <a href="{{ url_for('admin.edit_post', post_id=post.id) }}" 
+             class="text-blue-400 hover:underline">Edit</a>
+          <a href="{{ url_for('admin.delete_post', post_id=post.id) }}" 
+             class="text-red-500 hover:underline">Delete</a>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-gray-400 text-center py-6">No posts have been added yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+</div>
+{% endblock %}
+

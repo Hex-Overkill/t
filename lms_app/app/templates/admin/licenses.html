@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Manage Licenses{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-8">
+
+    <h1 class="text-3xl font-bold">License Management</h1>
+
+    <!-- Generate License -->
+    <form method="POST"
+          action="{{ url_for('admin.manage_licenses') }}"
+          class="bg-gray-900 p-6 rounded-xl space-y-4">
+
+        <h2 class="text-xl font-semibold">Generate License</h2>
+
+        <div>
+            <label class="block mb-1">User</label>
+            <select name="user_id" required class="w-full bg-gray-800 p-2 rounded">
+                {% for user in users %}
+                <option value="{{ user.id }}">
+                    {{ user.username }} ({{ user.email }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="block mb-1">Course</label>
+            <select name="course_id" required class="w-full bg-gray-800 p-2 rounded">
+                {% for course in courses %}
+                {% if course.is_paid %}
+                <option value="{{ course.id }}">{{ course.title }}</option>
+                {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit"
+                class="bg-indigo-600 px-4 py-2 rounded hover:bg-indigo-700">
+            Generate License
+        </button>
+    </form>
+
+    <!-- Existing Licenses -->
+    <div>
+        <h2 class="text-xl font-semibold mb-4">Existing Licenses</h2>
+
+        {% if licenses %}
+        <ul class="space-y-2">
+            {% for license in licenses %}
+            <li class="bg-gray-900 p-4 rounded flex justify-between items-center">
+                <div>
+                    <p class="font-semibold">
+                        {{ license.user.username }} → {{ license.course.title }}
+                    </p>
+                    <p class="text-sm text-gray-400">
+                        Code: <span class="font-mono">{{ license.code }}</span>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    {% if license.active %}
+                        <span class="text-green-400">✅ Active</span>
+                    {% else %}
+                        <span class="text-red-400">❌ Inactive</span>
+                    {% endif %}
+
+                    <a href="{{ url_for('admin.toggle_license', license_id=license.id) }}"
+                       class="text-yellow-400 hover:underline">
+                        Toggle
+                    </a>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-gray-400">No licenses found.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

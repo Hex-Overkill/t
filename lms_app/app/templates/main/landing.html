@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Learnova | STRYX{% endblock %}
+
+{% block content %}
+<div class="relative bg-gray-950 text-white">
+
+  <!-- Hero Section -->
+  <section class="min-h-screen flex flex-col justify-center items-center text-center px-4 md:px-12 animate-fadeIn">
+    <h1 class="text-5xl md:text-6xl font-extrabold mb-4">Learn Anytime, Anywhere</h1>
+    <p class="text-gray-300 text-lg md:text-xl mb-8 max-w-2xl">
+      Join STRYX, the ultimate learning platform offering 
+      <span class="text-indigo-500 font-semibold">free</span> 
+      <span class="text-indigo-500 font-semibold"></span> courses across multiple domains.
+    </p>
+    <a href="{{ url_for('auth.signup') }}" 
+       class="bg-indigo-600 px-6 py-3 rounded-lg text-white font-semibold hover:bg-indigo-700 shadow-lg transition transform hover:-translate-y-0.5">
+       Get Started
+    </a>
+  </section>
+
+  <!-- About Section -->
+  <section class="py-16 px-4 md:px-12 bg-gray-900">
+    <h2 class="text-3xl font-bold text-center mb-8">About STRYX</h2>
+    <p class="text-gray-300 max-w-3xl mx-auto text-center text-lg space-y-4">
+      Welcome to <span class="font-semibold text-indigo-500">STRYX</span>! 🌟 The ultimate learning platform where knowledge meets convenience. Whether you’re exploring graphic design 🎨, coding 💻, digital marketing 📈, or personal development 🚀, STRYX brings all your favorite courses in one place. Enjoy free and paid courses 🎓, interactive tools 🛠️, downloadable resources 📥, and video lessons 🎥, all designed to make learning fun, engaging, and easy.<br>
+      We are constantly growing! 🌱 Expect exciting updates soon, including quizzes ✅, certificates 🏅, live classes 🎙️, and a personalized dashboard 📊. STRYX is committed to helping learners like you succeed while keeping the platform sustainable.<br>
+      Running STRYX requires hosting and maintenance 💻💡. If you love STRYX and want to support our growth, you can donate via <span class="font-semibold text-orange-400">Orange Money</span> 🙏💖. Every contribution counts!<br>
+      <h2 class="text-gray-300 max-w-3xl mx-auto text-center text-lg space-y-4">072863493</h2>
+    </p>
+  
+  </section>
+
+  <!-- Features Section -->
+  <section class="py-16 px-4 md:px-12">
+    <h2 class="text-3xl font-bold text-center mb-12">Platform Features</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg hover:scale-105 transform transition">
+        <h3 class="text-xl font-semibold mb-2">Interactive Lessons</h3>
+        <p class="text-gray-300">Learn through high-quality videos, exercises, and interactive content.</p>
+      </div>
+
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg hover:scale-105 transform transition">
+        <h3 class="text-xl font-semibold mb-2">Free Courses</h3>
+        <p class="text-gray-300">Choose from a wide range of courses that fit your learning style and budget.</p>
+      </div>
+
+      <div class="bg-gray-800 p-6 rounded-lg shadow-lg hover:scale-105 transform transition">
+        <h3 class="text-xl font-semibold mb-2">Tools & Resources</h3>
+        <p class="text-gray-300">Get access to learning tools, downloads, and additional resources per course.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Courses Section -->
+  <section class="py-16 px-4 md:px-12">
+    <h2 class="text-3xl font-bold text-center mb-12">Our Courses</h2>
+    {% if courses %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {% for course in courses %}
+      <div class="bg-gray-800 p-4 rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition">
+        {% if course.thumbnail %}
+        <img src="{{ url_for('static', filename='uploads/' ~ course.thumbnail) }}" alt="{{ course.title }}" class="w-full h-40 object-cover rounded">
+        {% endif %}
+        <h3 class="text-xl font-semibold mt-3">{{ course.title }}</h3>
+        <p class="text-gray-400 mt-1">{{ course.description|truncate(80) }}</p>
+        <p class="mt-2 font-bold text-indigo-500">{% if course.is_paid %} ${{ course.price }} {% else %} Free {% endif %}</p>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('user.view_course', course_id=course.id) }}" class="inline-block mt-3 bg-indigo-600 px-3 py-1 rounded hover:bg-indigo-700 transition">View Course</a>
+        {% else %}
+        <a href="{{ url_for('auth.login') }}" class="inline-block mt-3 bg-gray-600 px-3 py-1 rounded hover:bg-gray-700 transition">Login to Access</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-gray-400">No courses available yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- Call to Action -->
+  <section class="py-16 text-center bg-gray-900">
+    <h2 class="text-3xl font-bold mb-4">Ready to Start Learning?</h2>
+    <a href="{{ url_for('auth.signup') }}" 
+       class="bg-indigo-600 px-6 py-3 rounded-lg text-white font-semibold hover:bg-indigo-700 shadow-lg transition transform hover:-translate-y-0.5">
+       Sign Up Now
+    </a>
+  </section>
+
+</div>
+
+<!-- Animations -->
+<style>
+@keyframes fadeIn { from {opacity:0; transform: translateY(20px);} to {opacity:1; transform: translateY(0);} }
+.animate-fadeIn { animation: fadeIn 1s ease forwards; }
+</style>
+{% endblock %}

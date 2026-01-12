@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+/* Fade & Slide Up Animation */
+@keyframes fadeSlideUp {
+    0% { opacity: 0; transform: translateY(30px); }
+    80% { opacity: 1; transform: translateY(-5px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Apply animation */
+.animate-fade-slide-up {
+    opacity: 0;
+    animation: fadeSlideUp 0.8s forwards;
+}
+
+/* Stagger delay helper (up to 20 cards) */
+{% for i in range(1,21) %}
+.animate-delay-{{ i }} { animation-delay: {{ i * 0.1 }}s; }
+{% endfor %}
+
+/* Enhanced Card Hover Animation */
+.course-card {
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), 
+                box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.course-card:hover {
+    transform: translateY(-10px) scale(1.03) rotateX(1deg) rotateY(1deg);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+</style>
+
+<div class="max-w-6xl mx-auto">
+    <!-- Profile -->
+    <div class="flex items-center space-x-4 mb-6 animate-fade-slide-up animate-delay-1">
+        {% if current_user.profile_pic %}
+            <img src="{{ current_user.profile_pic }}" alt="Profile Pic" class="w-16 h-16 rounded-full object-cover border-2 border-indigo-500">
+        {% else %}
+            <div class="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 border-2 border-indigo-500">
+                {{ current_user.username[0] | upper }}
+            </div>
+        {% endif %}
+        <h1 class="text-3xl font-bold">Welcome, {{ current_user.username }}!</h1>
+    </div>
+
+    <!-- Courses Heading -->
+    <h2 class="text-2xl font-bold mt-6 animate-fade-slide-up animate-delay-2">Available Courses</h2>
+
+    <!-- Courses Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
+        {% for course in courses %}
+        <div class="bg-gray-900 rounded-xl shadow-lg overflow-hidden animate-fade-slide-up animate-delay-{{ loop.index }} course-card" style="animation-duration: 0.8s;">
+            <!-- Thumbnail -->
+            {% if course.thumbnail %}
+                <img src="{{ course.thumbnail }}" alt="{{ course.title }}" class="w-full h-48 object-cover">
+            {% else %}
+                <div class="w-full h-48 bg-gray-800 flex items-center justify-center text-gray-400">
+                    No Thumbnail
+                </div>
+            {% endif %}
+
+            <div class="p-4">
+                <h3 class="text-xl font-semibold">{{ course.title }}</h3>
+                <p class="text-gray-400 text-sm mt-1">{{ course.description[:80] }}{% if course.description|length > 80 %}...{% endif %}</p>
+                <p class="mt-2 text-sm">
+                    {% if course.is_paid %}
+                        <span class="text-indigo-400 font-semibold">Paid</span> - ${{ course.price }}
+                    {% else %}
+                        <span class="text-green-400 font-semibold">Free</span>
+                    {% endif %}
+                </p>
+
+                {% if progress and progress.get(course.id) %}
+                    <div class="mt-2 w-full bg-gray-800 rounded-full h-2">
+                        <div class="bg-indigo-500 h-2 rounded-full progress-bar" data-progress="{{ progress[course.id] }}"></div>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-1">Progress: {{ progress[course.id] }}%</p>
+                {% endif %}
+
+                <div class="mt-4 flex space-x-2">
+                    {% if course.is_paid %}
+                        {% set has_license = licenses.get(course.id) %}
+                        {% if has_license %}
+                            <a href="{{ url_for('user.view_course', course_id=course.id) }}" class="bg-indigo-600 px-4 py-2 rounded text-white hover:bg-indigo-700 transition transform hover:scale-105">View Course</a>
+                        {% else %}
+                            <button onclick="openLicenseModal('{{ course.title }}', '{{ course.id }}')" class="bg-red-600 px-4 py-2 rounded text-white hover:bg-red-700 transition transform hover:scale-105">View Course</button>
+                        {% endif %}
+                    {% else %}
+                        <a href="{{ url_for('user.view_course', course_id=course.id) }}" class="bg-indigo-600 px-4 py-2 rounded text-white hover:bg-indigo-700 transition transform hover:scale-105">View Course</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- License Modal -->
+<div id="licenseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="bg-gray-900 p-6 rounded-xl max-w-sm w-full relative transform scale-90 opacity-0 transition-all duration-300" id="modalContent">
+        <h2 class="text-xl font-bold mb-2">Access Denied</h2>
+        <p class="text-gray-400 mb-4">
+            You need a license to access <span id="modalCourseTitle" class="font-semibold"></span>.
+        </p>
+
+        <!-- License Code Input -->
+        <form id="licenseForm" method="POST" action="{{ url_for('user.submit_license') }}" class="mb-4">
+            <input type="hidden" name="course_id" id="modalCourseId">
+            <input type="text" name="license_code" placeholder="Enter license code" class="w-full p-2 rounded bg-gray-800 text-white border border-gray-700 mb-2" required>
+            <button type="submit" class="w-full bg-indigo-600 px-4 py-2 rounded text-white hover:bg-indigo-700 transition mb-2">Submit License</button>
+        </form>
+
+        <!-- WhatsApp Contact Button -->
+        <a id="whatsappContact" target="_blank" class="w-full block text-center bg-green-500 px-4 py-2 rounded text-white hover:bg-green-600 transition mb-2">
+            Contact via WhatsApp
+        </a>
+
+        <button onclick="closeLicenseModal()" class="w-full bg-red-600 px-4 py-2 rounded text-white hover:bg-red-700 transition">Close</button>
+    </div>
+</div>
+
+<script>
+// Animate progress bars
+document.querySelectorAll('.progress-bar').forEach(bar => {
+    const progress = bar.dataset.progress;
+    bar.style.width = '0%';
+    setTimeout(() => {
+        bar.style.transition = 'width 1s ease-in-out';
+        bar.style.width = progress + '%';
+    }, 500);
+});
+
+// Modal Functions
+function openLicenseModal(courseTitle, courseId) {
+    document.getElementById('modalCourseTitle').innerText = courseTitle;
+    document.getElementById('modalCourseId').value = courseId;
+
+    const whatsappNumber = '23232159245';
+    const message = encodeURIComponent(`Hi! I need a license for the course "${courseTitle}"`);
+    document.getElementById('whatsappContact').href = `https://wa.me/${whatsappNumber}?text=${message}`;
+
+    const modal = document.getElementById('licenseModal');
+    const content = document.getElementById('modalContent');
+    modal.classList.remove('hidden');
+    setTimeout(() => {
+        content.classList.remove('scale-90', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+    }, 10);
+}
+
+function closeLicenseModal() {
+    const modal = document.getElementById('licenseModal');
+    const content = document.getElementById('modalContent');
+    content.classList.add('scale-90', 'opacity-0');
+    setTimeout(() => modal.classList.add('hidden'), 300);
+}
+
+document.getElementById('licenseModal').addEventListener('click', function(e){
+    if(e.target === this) closeLicenseModal();
+});
+</script>
+{% endblock %}

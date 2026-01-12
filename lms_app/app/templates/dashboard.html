@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-3xl mb-6">Courses</h1>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+{% for course in courses %}
+  <div class="course-card bg-gray-800 p-4 rounded-xl hover:scale-105 transition">
+    <h2 class="text-xl">{{ course.title }}</h2>
+    <p class="text-gray-400 text-sm">{{ course.description }}</p>
+    <span class="text-xs {{ 'text-yellow-400' if course.is_paid else 'text-green-400' }}">
+      {{ 'Paid' if course.is_paid else 'Free' }}
+    </span>
+    <a href="/course/{{ course.id }}" class="block mt-3 text-indigo-400">Watch</a>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

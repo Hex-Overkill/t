@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-gray-900 p-6 rounded-xl">
+<h1 class="text-2xl mb-4">Your Profile</h1>
+<form method="POST" enctype="multipart/form-data" class="space-y-4">
+<input type="text" name="username" value="{{ current_user.username }}" class="w-full p-2 rounded bg-gray-800" required>
+<input type="email" name="email" value="{{ current_user.email }}" class="w-full p-2 rounded bg-gray-800" required>
+<input type="password" name="password" placeholder="New Password" class="w-full p-2 rounded bg-gray-800">
+<label>Profile Picture
+<input type="file" name="profile_pic" class="w-full p-2 rounded bg-gray-800">
+</label>
+<button class="bg-indigo-600 px-4 py-2 rounded">Update Profile</button>
+</form>
+</br>
+<a href="{{ url_for('user.dashboard') }}" class="text-indigo-600 hover:underline">&larr; Back to Dashboard</a>
+
+</div>
+{% endblock %}

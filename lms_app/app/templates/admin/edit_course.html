@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Edit Course{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-4">Edit Course</h1>
+
+<form method="POST" enctype="multipart/form-data" class="bg-gray-900 p-6 rounded-xl shadow-lg space-y-4">
+  
+  <!-- Title -->
+  <div>
+    <label class="block text-gray-300 font-medium mb-1">Course Title</label>
+    <input type="text" name="title" value="{{ course.title }}" class="w-full p-3 rounded-lg bg-gray-800 text-gray-100 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter course title" required>
+  </div>
+
+  <!-- Description -->
+  <div>
+    <label class="block text-gray-300 font-medium mb-1">Course Description</label>
+    <textarea name="description" rows="4" class="w-full p-3 rounded-lg bg-gray-800 text-gray-100 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Enter description" required>{{ course.description }}</textarea>
+  </div>
+
+  <!-- Thumbnail -->
+  <div class="flex space-x-4">
+    <div class="w-1/2">
+      <label class="block text-gray-300 font-medium mb-1">Thumbnail Image</label>
+      <input type="file" name="thumbnail" class="w-full text-gray-100" accept="image/*">
+      {% if course.thumbnail %}
+<img src="{{ course.thumbnail }}" alt="Thumbnail"
+     class="mt-2 w-32 h-20 object-cover rounded">
+{% endif %}
+
+    </div>
+  </div>
+
+  <!-- Paid / Price -->
+  <div class="flex items-center space-x-4">
+    <div>
+      <label class="inline-flex items-center">
+        <input type="checkbox" id="is_paid" name="is_paid" class="form-checkbox text-indigo-500" {% if course.is_paid %}checked{% endif %}>
+        <span class="ml-2 text-gray-300">Paid Course</span>
+      </label>
+    </div>
+    <div id="price_field" style="display: {% if course.is_paid %}block{% else %}none{% endif %};">
+      <input type="number" name="price" class="w-24 p-2 rounded-lg bg-gray-800 text-gray-100 border border-gray-700" placeholder="Price" step="0.01" value="{{ course.price }}">
+    </div>
+  </div>
+
+  <!-- Lessons -->
+  <div class="mt-4">
+    <h2 class="text-xl font-semibold text-white mb-2">Lessons</h2>
+    <div id="lessonsContainer" class="space-y-2">
+      {% for lesson in course.lessons %}
+      <div class="flex items-center gap-2 bg-gray-800 p-2 rounded">
+        <input type="text" name="lesson_titles[]" value="{{ lesson.title }}" class="flex-1 p-2 rounded bg-gray-700 text-white" placeholder="Lesson title" required>
+        <input type="file" name="lesson_videos[]" accept="video/*" class="text-gray-100">
+        <button type="button" class="removeLesson bg-red-600 hover:bg-red-700 text-white px-2 rounded">Remove</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" id="addLesson" class="mt-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Add Lesson</button>
+  </div>
+
+  <!-- Submit -->
+  <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow-md transition-all duration-200 mt-4">
+    Update Course
+  </button>
+</form>
+
+<script>
+// Show price field only if Paid course is checked
+const checkbox = document.getElementById('is_paid');
+const priceField = document.getElementById('price_field');
+checkbox.addEventListener('change', () => {
+    priceField.style.display = checkbox.checked ? 'block' : 'none';
+});
+
+// Add / Remove Lessons dynamically
+const lessonsContainer = document.getElementById('lessonsContainer');
+const addLessonBtn = document.getElementById('addLesson');
+
+addLessonBtn.addEventListener('click', () => {
+    const div = document.createElement('div');
+    div.className = 'flex items-center gap-2 bg-gray-800 p-2 rounded';
+    div.innerHTML = `
+      <input type="text" name="lesson_titles[]" class="flex-1 p-2 rounded bg-gray-700 text-white" placeholder="Lesson title" required>
+      <input type="file" name="lesson_videos[]" accept="video/*" class="text-gray-100">
+      <button type="button" class="removeLesson bg-red-600 hover:bg-red-700 text-white px-2 rounded">Remove</button>
+    `;
+    lessonsContainer.appendChild(div);
+});
+
+// Remove lesson
+lessonsContainer.addEventListener('click', e => {
+    if(e.target.classList.contains('removeLesson')){
+        e.target.parentElement.remove();
+    }
+});
+</script>
+{% endblock %}

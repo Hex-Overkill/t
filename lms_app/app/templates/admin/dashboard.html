@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold">!STRYX Admin Dashboard</h1>
+    <p class="mt-2 text-gray-400">
+        Welcome, {{ current_user.username }}. Manage courses, tools, classroom posts, and licenses.
+    </p>
+
+    <div class="mt-6 space-x-4">
+        <a href="{{ url_for('admin.upload_course') }}" class="bg-indigo-600 px-4 py-2 rounded">Upload Course</a>
+        <a href="{{ url_for('admin.tools') }}" class="bg-green-600 px-4 py-2 rounded">Add Tool</a>
+        <a href="{{ url_for('admin.classroom') }}" class="bg-yellow-600 px-4 py-2 rounded">Classroom Post</a>
+    </div>
+
+    <!-- Courses Section -->
+    <h2 class="mt-8 text-2xl font-bold">Courses</h2>
+    <ul class="mt-2 space-y-2">
+
+        {% for course in courses %}
+        <li class="p-2 border rounded flex flex-col gap-2">
+
+            <div class="flex justify-between items-center">
+                <div>
+                    <span class="font-semibold">{{ course.title }}</span>
+                    {% if course.is_paid %}
+                        <span class="text-indigo-400">(Paid)</span>
+                    {% else %}
+                        <span class="text-green-400">(Free)</span>
+                    {% endif %}
+                    <span class="ml-4 text-gray-400 text-sm">
+                        Likes: {{ course.likes|length }}
+                    </span>
+                </div>
+
+                <div class="space-x-2">
+                    <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="text-blue-500 hover:underline">Edit</a>
+                    <a href="{{ url_for('user.view_course', course_id=course.id) }}" target="_blank" class="text-green-500 hover:underline">View</a>
+                </div>
+            </div>
+
+            {% if course.is_paid %}
+            <div class="ml-4 mt-1 bg-gray-800 p-2 rounded text-gray-300">
+                <strong>Licenses:</strong>
+
+                {% if course.licenses %}
+                <ul class="ml-4 list-disc">
+                    {% for license in course.licenses %}
+                    <li>
+                        {{ license.user.username }} ({{ license.user.email }})
+                        {% if license.active %}
+                            <span class="text-green-400">✅ Active</span>
+                        {% else %}
+                            <span class="text-red-400">❌ Inactive</span>
+                        {% endif %}
+                        <a href="{{ url_for('admin.toggle_license', license_id=license.id) }}"
+                           class="ml-2 text-yellow-400 hover:underline">Toggle</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="ml-4">No licenses assigned yet.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </li>
+        {% endfor %}
+
+    </ul>
+
+    <!-- Tools Section -->
+    <h2 class="mt-8 text-2xl font-bold">Tools</h2>
+    <ul class="mt-2 space-y-2">
+        {% for tool in tools %}
+        <li class="p-2 border rounded">
+            {{ tool.title }} -
+            <a href="{{ tool.link }}" target="_blank" class="text-indigo-400 hover:underline">Link</a>
+        </li>
+        {% endfor %}
+    </ul>
+
+    <!-- Classroom Posts Section -->
+    <h2 class="mt-8 text-2xl font-bold">Classroom Posts</h2>
+    <ul class="mt-2 space-y-2">
+        {% for post in posts %}
+        <li class="p-2 border rounded">
+            <strong>{{ post.title }}</strong> - {{ post.content[:50] }}...
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
